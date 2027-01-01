@@ -8,8 +8,9 @@
 
 - 하루에 여러 번 나누어 일한 날, 자정을 넘긴 근무, 해가 바뀌는 주를 셈합니다.
 - 최저임금은 2023~2027년 값이 들어 있습니다. 임금을 청구할 수 있는 기간이 3년이기 때문입니다.
-- 공휴일의 유급휴일 임금, 단시간근로자의 초과근로 가산, 지연이자, 퇴직금, 연차수당은 셈하지 않습니다. 페이지에 적어 두었습니다.
+- 시간제(단시간근로자)가 약속한 한 주 시간을 넘겨 일한 몫의 가산을 셈합니다. 하루마다 약속한 시간은 묻지 않으므로 실제로는 더 많을 수 있습니다.
+- 공휴일의 유급휴일 임금, 지연이자, 퇴직금, 연차수당은 셈하지 않습니다. 페이지에 적어 두었습니다.
 
-근거(2027년 1월 1일에 현행 원문으로 확인): 근로기준법 제37·49·50·55·56조, 같은 법 시행령 제17·30조와 [별표 1](https://www.law.go.kr/LSW/flDownload.do?gubun=&flSeq=173433361&bylClsCd=110201), 최저임금위원회 [연도별 결정현황](https://www.minimumwage.go.kr/minWage/policy/decisionMain.do), 고용노동부 [2021년 8월 주휴수당 행정해석](https://www.moel.go.kr/policy/policydata/view.do?bbs_seq=20210802167).
+근거(2027년 1월 1일에 현행 원문으로 확인): 근로기준법 제37·49·50·55·56조, 기간제법 제6조와 같은 법 시행령 [별표 1](https://www.law.go.kr/LSW/flDownload.do?flSeq=98505701&bylClsCd=110201), 근로기준법 시행령 제17·30조와 [별표 1](https://www.law.go.kr/LSW/flDownload.do?gubun=&flSeq=173433361&bylClsCd=110201), 최저임금위원회 [연도별 결정현황](https://www.minimumwage.go.kr/minWage/policy/decisionMain.do), 고용노동부 [2021년 8월 주휴수당 행정해석](https://www.moel.go.kr/policy/policydata/view.do?bbs_seq=20210802167).
 
 시험: `node --test`. MIT.

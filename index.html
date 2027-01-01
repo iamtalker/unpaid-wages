@@ -49,6 +49,7 @@ a{color:var(--key)}:focus-visible{outline:3px solid var(--ink);outline-offset:2p
 <label>계약한 한 주 시간<input id="contract" type="number" min="0" max="168" step="0.5" inputmode="decimal"><small>비우면 실제 일한 시간으로 셈합니다</small></label>
 </div>
 <label class="chk"><input id="five" type="checkbox" checked>일하는 사람이 늘 5명 이상인 곳이다</label>
+<label class="chk"><input id="short" type="checkbox">같은 일을 하는 다른 직원보다 짧게 일하기로 한 시간제다</label>
 <label class="chk"><input id="min" type="checkbox" checked>시급이 그 해 최저임금보다 낮으면 최저임금으로 셈한다</label>
 
 <h2>받아야 할 돈</h2>
@@ -72,7 +73,8 @@ a{color:var(--key)}:focus-visible{outline:3px solid var(--ink);outline-offset:2p
 <h2>이렇게 셈했습니다</h2>
 <ul>
 <li><b>연장</b> 하루 8시간이나 한 주 40시간을 넘긴 만큼 시급의 절반을 더합니다. <b>야간</b>(밤 10시~아침 6시)도 절반을 더합니다. <b>휴일</b>은 8시간까지 절반, 넘긴 시간은 한 배를 더합니다(제56조).</li>
-<li>이 세 가지는 늘 일하는 사람이 4명 이하인 곳에는 적용되지 않습니다(시행령 별표 1, 2026년 12월 7일 개정본으로 확인). 주휴수당은 4명 이하여도 받습니다.</li>
+<li><b>시간제</b> 같은 일을 하는 다른 직원보다 한 주에 짧게 일하기로 한 사람은, 약속한 시간을 넘긴 만큼도 절반을 더 받습니다(<a href="https://www.law.go.kr/법령/기간제및단시간근로자보호등에관한법률/제6조">기간제법 제6조 제3항</a>). 이미 연장으로 더한 시간은 겹쳐 세지 않고, 표에서는 연장에 들어갑니다.</li>
+<li>연장, 야간, 휴일, 시간제 가산은 늘 일하는 사람이 4명 이하인 곳에는 적용되지 않습니다(근로기준법 시행령 별표 1, 2026년 12월 7일 개정본과 기간제법 시행령 별표 1로 확인). 주휴수당은 4명 이하여도 받습니다.</li>
 <li><b>주휴</b> 한 주 15시간 이상 일하기로 하고 정해진 날에 모두 나왔으면 하루치를 더합니다. 40시간이면 8시간, 짧으면 그 비율만큼입니다. 빠진 날이 있는 주는 표에서 표시를 끄세요.</li>
 <li>일을 그만둔 주도 살펴보세요. 고용노동부는 일요일이 주휴일일 때 일요일까지 다녔으면 주휴수당이 생기고, 토요일에 그만두었으면 생기지 않는다고 봅니다(<a href="https://www.moel.go.kr/policy/policydata/view.do?bbs_seq=20210802167">2021년 8월 행정해석</a>).</li>
 <li><b>최저임금</b> 한 시간에 <span id="mins"></span>입니다(<a href="https://www.minimumwage.go.kr/minWage/policy/decisionMain.do">최저임금위원회</a>).</li>
@@ -83,7 +85,7 @@ a{color:var(--key)}:focus-visible{outline:3px solid var(--ink);outline-offset:2p
 <p>아래에 해당하면 받을 돈이 달라집니다. 상담할 때 함께 물어보세요.</p>
 <ul>
 <li>쉬는 날로 정해진 공휴일에 일했을 때 따로 받는 하루치 유급휴일 임금(5명 이상인 곳)</li>
-<li>짧게 일하기로 한 사람이 약속한 시간을 넘겨 일했을 때의 가산. 하루 8시간이 안 되어도 절반을 더 받을 수 있습니다(기간제법 제6조).</li>
+<li>시간제가 하루에 일하기로 한 시간을 넘긴 몫. 위에서는 한 주로만 견주므로, 한 주 시간을 넘기지 않았어도 어느 날 더 일했다면 더 받을 수 있습니다.</li>
 <li>늦게 준 데 대한 이자. 연 20%입니다(근로기준법 제37조, 시행령 제17조). 빠지는 경우가 있습니다.</li>
 <li>퇴직금, 연차수당, 월급에 이미 넣기로 한 수당</li>
 <li>1년 이상 계약한 수습 첫 석 달은 최저임금이 더 낮을 수 있습니다(최저임금법 제5조).</li>
@@ -137,7 +139,7 @@ ${r.weeks.map(w => `   - ${kor(w.week)} 주: ${hrs(w.work)} 근무, 기본 ${won
 }
 function run() {
   const num = id => $(id).value === '' ? NaN : Number($(id).value);
-  const o = { wage: num('wage'), paid: $('paid').value === '' ? 0 : num('paid'), contract: $('contract').value === '' ? null : num('contract'), five: $('five').checked, applyMin: $('min').checked, absent: [...absent] };
+  const o = { wage: num('wage'), paid: $('paid').value === '' ? 0 : num('paid'), contract: $('contract').value === '' ? null : num('contract'), five: $('five').checked, applyMin: $('min').checked, short: $('short').checked, absent: [...absent] };
   $('err').textContent = $('res').innerHTML = $('tablebox').innerHTML = $('warn').innerHTML = '';
   const off = s => { $('err').textContent = s; $('draft').textContent = '위를 채우면 여기에 초안이 나옵니다.'; $('copy').disabled = $('print').disabled = true; };
   let r; try { r = P.calc(rows, o); } catch (e) { return off(e.message); }
@@ -149,6 +151,8 @@ function run() {
   if (r.raised.length) w.push(`적은 시급이 ${r.raised.map(y => `${y}년 최저임금 ${won(P.MIN_WAGE[y])}`).join(', ')}보다 낮아 최저임금으로 셈했습니다.`);
   if (r.unknownYears.length) w.push(`${r.unknownYears.join(', ')}년의 최저임금은 이 페이지에 없어 적은 시급 그대로 셈했습니다.`);
   if (r.weeklyGap >= 1) w.push(`해가 바뀌는 주의 주휴수당을 어느 해 시급으로 줄지 정한 공식 설명을 찾지 못해 낮은 쪽으로 셈했습니다. 높은 쪽이면 ${won(r.weeklyGap)}이 늘어납니다.`);
+  if (r.shortGap >= 1) w.push(`계약한 한 주 시간을 넘겨 일한 주가 있습니다. 같은 일을 하는 다른 직원보다 짧게 일하기로 한 시간제라면 위에서 표시하세요. 적어도 ${won(r.shortGap)}이 늘어납니다.`);
+  if (o.short && o.five && o.contract === null) w.push('시간제 가산을 셈하려면 계약한 한 주 시간을 적어 주세요.');
   if (r.nightRest) w.push('쉰 시간은 밤 10시~아침 6시가 아닌 때에 쉰 것으로 셈했습니다. 그 시간에 쉬었다면 야간 수당이 줄어듭니다.');
   $('warn').innerHTML = w.map(t => `<p>${t}</p>`).join('');
   $('draft').textContent = draft(r, o);
@@ -158,7 +162,7 @@ $('rows').addEventListener('click', e => { if (!('del' in e.target.dataset)) ret
 $('add').onclick = () => { next(); drawRows(); run(); };
 $('week').onclick = () => { for (let i = 0; i < (rows.length ? 4 : 5); i++) next(); drawRows(); run(); };
 $('tablebox').addEventListener('change', e => { const k = e.target.dataset.week; if (!k) return; e.target.checked ? absent.delete(k) : absent.add(k); run(); document.querySelector(`[data-week="${k}"]`)?.focus(); });
-for (const i of ['wage', 'paid', 'contract', 'five', 'min']) $(i).addEventListener('input', run);
+for (const i of ['wage', 'paid', 'contract', 'five', 'short', 'min']) $(i).addEventListener('input', run);
 $('copy').onclick = async () => { let ok = true; try { await navigator.clipboard.writeText($('draft').textContent); } catch (e) { ok = false; getSelection().selectAllChildren($('draft')); } $('copy').textContent = ok ? '복사했습니다' : '글을 골라 두었습니다. 복사하세요'; setTimeout(() => $('copy').textContent = '초안 복사', 2500); };
 $('print').onclick = () => print();
 drawRows(); run();

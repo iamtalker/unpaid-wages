@@ -30,7 +30,8 @@
   }
 
   // wage: 시급, paid: 받은 돈, five: 상시 5명 이상, contract: 계약한 한 주 시간(없으면 실제 일한 시간), absent: 빠진 날이 있는 주의 월요일들
-  function calc(rows, { wage, paid = 0, five = true, contract = null, absent = [], applyMin = true }) {
+  // short: 같은 일을 하는 통상 근로자보다 짧게 일하기로 한 단시간근로자(기간제법 제6조 제3항의 가산을 넣는다)
+  function calc(rows, { wage, paid = 0, five = true, contract = null, absent = [], applyMin = true, short = false }) {
     if (!(wage > 0)) throw new Error('시급을 적어 주세요');
     if (!(paid >= 0)) throw new Error('받은 돈을 확인해 주세요');
     if (contract !== null && !(contract > 0 && contract <= 168)) throw new Error('계약한 한 주 시간을 확인해 주세요');
@@ -47,7 +48,7 @@
     }
     const weeks = new Map();
     for (const d of days.values()) {
-      const k = weekKey(d.date), w = weeks.get(k) || { week: k, days: [], regular: 0, work: 0, base: 0, overtime: 0, night: 0, holiday: 0, weekly: 0, weeklyGap: 0 };
+      const k = weekKey(d.date), w = weeks.get(k) || { week: k, days: [], regular: 0, work: 0, base: 0, overtime: 0, night: 0, holiday: 0, weekly: 0, weeklyGap: 0, plain: 0, over: 0, short: 0 };
       weeks.set(k, w); w.days.push(d);
       const perMin = d.wage / 60;
       w.work += d.work; w.base += d.work * perMin;
@@ -55,11 +56,15 @@
         const within = Math.min(d.work, DAY), before = w.regular;
         w.regular += within;
         const over = d.work - within + Math.max(0, w.regular - WEEK) - Math.max(0, before - WEEK); // 하루 8시간, 한 주 40시간을 넘긴 만큼
+        w.plain += d.work; w.over += over;
         if (five) w.overtime += over * 0.5 * perMin;
       } else if (five) w.holiday += (Math.min(d.work, DAY) * 0.5 + Math.max(0, d.work - DAY)) * perMin;
       if (five) w.night += d.night * 0.5 * perMin;
     }
     for (const w of weeks.values()) {
+      // 약속한 한 주 시간을 넘긴 만큼에서 위에서 이미 가산한 시간을 뺀다. 하루마다 약속한 시간은 모르므로 적어도 이만큼이다.
+      if (five && contract !== null && contract * 60 < WEEK) w.short = Math.max(0, w.plain - contract * 60 - w.over) * 0.5 * Math.min(...w.days.map(d => d.wage)) / 60;
+      if (short) w.overtime += w.short;
       const base = contract === null ? w.regular : contract * 60;
       w.eligible = base >= 900 && w.regular > 0;
       if (w.eligible && !absent.includes(w.week)) {
@@ -76,7 +81,7 @@
       weeks: list, ...parts, total, paid, owed: Math.max(0, total - paid), first: dates[0], last: dates[dates.length - 1],
       raised: [...new Set(dates.filter(d => rate(d) > wage).map(d => d.slice(0, 4)))],
       unknownYears: applyMin ? [...new Set(dates.map(d => d.slice(0, 4)).filter(y => !MIN_WAGE[y]))] : [],
-      weeklyGap: sum('weeklyGap'), nightRest: five && shifts.some(s => s.nightRest)
+      weeklyGap: sum('weeklyGap'), shortGap: short ? 0 : sum('short'), nightRest: five && shifts.some(s => s.nightRest)
     };
   }
   root.Pay = { MIN_WAGE, calc, shift, weekKey, dayNumber };

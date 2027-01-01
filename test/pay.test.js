@@ -75,3 +75,17 @@ test('잘못 적은 것은 셈하지 않고 알린다', () => {
   bad([d('2026-12-14', '22:00', '06:00'), d('2026-12-15', '05:00', '09:00')], plain, /겹칩니다/);
   bad([d('2026-12-14', '09:00', '17:00')], { wage: 0 }, /시급/); bad([], plain, /한 줄/);
 });
+test('시간제: 약속한 한 주 시간을 넘긴 만큼 절반을 더한다', () => {
+  const o = { ...plain, contract: 20 }, six = dec([14, 15, 16, 17, 18], '09:00', '15:00'); // 30시간, 10시간 넘김
+  let r = calc(six, o); a.equal(r.overtime, 0); near(r.shortGap, 60000);
+  r = calc(six, { ...o, short: true }); near(r.overtime, 60000); a.equal(r.shortGap, 0); near(r.total, 360000 + 60000 + 48000);
+  // 하루 10시간씩 사흘: 넘긴 10시간 가운데 6시간은 하루 8시간을 넘겨 이미 더했다
+  r = calc(dec([14, 15, 16], '09:00', '19:00'), { ...o, short: true }); near(r.overtime, 60000);
+  // 한 주 48시간: 40시간을 넘긴 8시간과 겹쳐 세지 않는다
+  near(calc(dec([14, 15, 16, 17, 18, 19], '09:00', '17:00'), { ...o, short: true }).overtime, 28 * 6000);
+});
+test('시간제 가산이 없는 때: 4명 이하, 계약 시간 없음, 40시간 계약, 넘기지 않음, 휴일에 일한 몫', () => {
+  const six = dec([14, 15, 16, 17, 18], '09:00', '15:00'), ot = (rows, o) => { const r = calc(rows, { ...plain, short: true, ...o }); return [r.overtime, r.shortGap]; };
+  for (const o of [{ contract: 20, five: false }, {}, { contract: 40 }, { contract: 30 }]) a.deepEqual(ot(six, o), [0, 0]);
+  a.deepEqual(ot([...six, d('2026-12-20', '09:00', '15:00', 0, true)], { contract: 30 }), [0, 0]);
+});

@@ -13,4 +13,6 @@
 
 근거(2027년 1월 1일에 현행 원문으로 확인): 근로기준법 제37·49·50·55·56조, 기간제법 제6조와 같은 법 시행령 [별표 1](https://www.law.go.kr/LSW/flDownload.do?flSeq=98505701&bylClsCd=110201), 근로기준법 시행령 제17·30조와 [별표 1](https://www.law.go.kr/LSW/flDownload.do?gubun=&flSeq=173433361&bylClsCd=110201), 최저임금위원회 [연도별 결정현황](https://www.minimumwage.go.kr/minWage/policy/decisionMain.do), 고용노동부 [2021년 8월 주휴수당 행정해석](https://www.moel.go.kr/policy/policydata/view.do?bbs_seq=20210802167).
 
+무작위로 만든 근무표 4,000개를 1분씩 세는 따로 짠 셈(`test/minute.py`)과 견주어 기본급, 연장, 야간, 휴일, 주휴가 모두 같았습니다. 셈이 맞다는 뜻이지, 법을 읽은 방식이 맞다고 전문가가 확인한 것은 아닙니다.
+
 시험: `node --test`. MIT.

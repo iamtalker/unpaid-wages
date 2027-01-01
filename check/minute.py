@@ -1,5 +1,5 @@
 # 근무를 1분씩 걸으며 법대로 세는 셈. pay.js의 구조를 따르지 않는다
-# python test/minute.py cases.json && node test/minute-check.js cases.json
+# python check/minute.py cases.json && node check/minute-check.js cases.json
 import sys, random, json, datetime as D
 from fractions import Fraction as F
 random.seed(20270101)
